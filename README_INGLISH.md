@@ -57,6 +57,10 @@ original audio.
 
 ## Requirements
 
+YouTube and YouTube Music downloads require [Node.js 22 or later](https://nodejs.org/en/download/)
+or [Deno 2.3 or later](https://deno.com/) on the `PATH` when running either
+the source code or the `.exe`.
+
 ### Running from the source code
 
 - Windows 10 or later.
@@ -246,16 +250,18 @@ powershell -ExecutionPolicy Bypass -File .\watch_build.ps1
 Check your internet connection and that GitHub is accessible. FFmpeg is saved in
 `%APPDATA%\YDM-CLI\ffmpeg`; it does not need to be added to the `PATH`.
 
-**A YouTube download fails**
+**A YouTube or YouTube Music download fails**
 
-Update `yt-dlp` in the active Python environment and try again:
+Check that `node --version` or `deno --version` works in a new terminal.
+If you run from source, update `yt-dlp` and its EJS scripts in the active
+Python environment.
 
 ```powershell
-python -m pip install --upgrade yt-dlp
+python -m pip install --upgrade -r requirements.txt
 ```
 
-The platforms may change and require a recent version of `yt-dlp`. Some videos
-may not be available, may be private, or may have restrictions.
+If you use `YDM-CLI.exe`, run an updated build containing the EJS scripts.
+Some videos may be unavailable, private, or restricted.
 
 **A file cannot be converted**
 

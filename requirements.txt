@@ -1,8 +1,8 @@
 # YouTube Downloader Music - Dependencias
 # Python >= 3.10
 
-# Descargador de video/audio desde YouTube y YouTube Music
-yt-dlp>=2024.1.0
+# Descargador de YouTube y YouTube Music, con los scripts EJS compatibles
+yt-dlp[default]>=2026.12.12
 
 # Para incrustar la portada dentro del MP3 y trabajar con thumbnails
 mutagen>=1.47.0

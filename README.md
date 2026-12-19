@@ -59,6 +59,10 @@ en el audio original.
 
 ## Requisitos
 
+Las descargas de YouTube y YouTube Music requieren [Node.js 22 o posterior](https://nodejs.org/en/download/)
+o [Deno 2.3 o posterior](https://deno.com/) en el `PATH`, tanto al ejecutar
+el código fuente como el `.exe`.
+
 ### Ejecutar desde el código fuente
 
 - Windows 10 o posterior.
@@ -251,15 +255,17 @@ powershell -ExecutionPolicy Bypass -File .\watch_build.ps1
 Comprueba la conexión a internet y que GitHub sea accesible. FFmpeg se guarda
 en `%APPDATA%\YDM-CLI\ffmpeg`; no necesita añadirse al `PATH`.
 
-**Falla una descarga de YouTube**
+**Falla una descarga de YouTube o YouTube Music**
 
-Actualiza `yt-dlp` en el entorno Python activo y vuelve a intentarlo:
+Comprueba que `node --version` o `deno --version` funcione en una terminal
+nueva. Si ejecutas el código fuente, actualiza `yt-dlp` y sus scripts EJS
+en el entorno Python activo.
 
 ```powershell
-python -m pip install --upgrade yt-dlp
+python -m pip install --upgrade -r requirements.txt
 ```
 
-Las plataformas pueden cambiar y requerir una versión reciente de `yt-dlp`.
+Si usas `YDM-CLI.exe`, abre una compilación actualizada, que incluye los scripts EJS.
 Algunos videos pueden no estar disponibles, ser privados o tener restricciones.
 
 **No se puede convertir un archivo**

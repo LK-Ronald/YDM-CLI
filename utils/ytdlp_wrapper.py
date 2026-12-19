@@ -34,6 +34,12 @@ except ImportError:  # pragma: no cover
     YTDLP_AVAILABLE = False
 
 
+YOUTUBE_JS_RUNTIMES = ("deno", "node")
+YTDLP_INSTALL_ERROR = (
+    "yt-dlp no está instalado. Ejecuta: python -m pip install -r requirements.txt"
+)
+
+
 class SquareThumbnailPP(PostProcessor):
     """Recorta el thumbnail descargado a un cuadrado antes de embeberlo."""
 
@@ -144,7 +150,7 @@ class YtDlpWrapper:
         Retorna (éxito, info_dict_o_error).
         """
         if not YTDLP_AVAILABLE:
-            return False, "yt-dlp no está instalado. Ejecuta: pip install yt-dlp"
+            return False, YTDLP_INSTALL_ERROR
 
         normalized_url = self.normalize_url(url)
         try:
@@ -161,11 +167,7 @@ class YtDlpWrapper:
             "socket_timeout": socket_timeout,
             "extract_flat": True,
             "noplaylist": False,
-            "extractor_args": {
-                "youtube": {
-                    "player_client": ["android", "web"],
-                }
-            },
+            "js_runtimes": {runtime: {} for runtime in YOUTUBE_JS_RUNTIMES},
         }
 
         try:
@@ -190,9 +192,7 @@ class YtDlpWrapper:
         Retorna (éxito, mensaje).
         """
         if not YTDLP_AVAILABLE:
-            return False, (
-                "yt-dlp no está instalado. Ejecuta: pip install yt-dlp"
-            )
+            return False, YTDLP_INSTALL_ERROR
 
         output_path = Path(output_dir)
         output_path.mkdir(parents=True, exist_ok=True)
@@ -239,11 +239,7 @@ class YtDlpWrapper:
             ],
             "quiet": True,
             "no_warnings": False,
-            "extractor_args": {
-                "youtube": {
-                    "player_client": ["android", "web"],
-                }
-            },
+            "js_runtimes": {runtime: {} for runtime in YOUTUBE_JS_RUNTIMES},
             "retries": 5,
             "fragment_retries": 5,
         }
@@ -409,16 +405,22 @@ class YtDlpWrapper:
     def _friendly_error(raw: str) -> str:
         """Convierte mensajes de error técnicos en mensajes amigables."""
         raw_lower = raw.lower()
-        if "video unavailable" in raw_lower:
+        if "video unavailable" in raw_lower or "video is unavailable" in raw_lower:
             return "El video no está disponible (privado o eliminado)."
         if "private video" in raw_lower:
             return "El video es privado."
         if "age" in raw_lower and "restricted" in raw_lower:
             return "El video tiene restricción de edad."
-        if "unable to extract" in raw_lower or "jsinterp" in raw_lower:
+        if any(
+            error in raw_lower
+            for error in ("requested format is not available", "unable to extract", "jsinterp")
+        ):
             return (
-                "Error al procesar YouTube. "
-                "Actualiza yt-dlp: pip install -U yt-dlp"
+                f"{raw.strip()}\n"
+                "Si ocurre con varios enlaces de YouTube, comprueba que el PATH "
+                "incluya Node.js 22+ o Deno 2.3+. "
+                "Si usas Python, actualiza con python -m pip install -U -r requirements.txt. "
+                "Si usas el ejecutable, utiliza una compilación actualizada."
             )
         if "urlopen error" in raw_lower or "network" in raw_lower:
             return "Error de red. Verifica tu conexión a internet."
